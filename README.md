@@ -23,6 +23,12 @@ Runs **Uncensored Qwen4-35B (`UD-Q3_K_XL`, 16k context)** on a Google Colab **L4
    lms link status
    lms ps
    ```
+     - M4-Mac-Mini
+    Status: disconnected
+    Identifier: 185aab6d59d144072306ac3c2ed30894
+  - colab-l4
+    Status: disconnected
+    Identifier: f989f756915f1ead57c3fd93ad5d7141
 
 ---
 
