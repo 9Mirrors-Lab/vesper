@@ -1,0 +1,17 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "lmstudio": {
+      "baseUrl": "http://localhost:1234/v1",
+      "api": "openai-completions",
+      "apiKey": "lm-studio",
+      "models": [
+        {
+          "id": "qwen4-35b-a3b-uncensored-heretic-v3",
+          "name": "Qwen4 35B A3B Uncensored Heretic v3 (Vesper Colab L4)",
+          "contextWindow": 16384
+        }
+      ]
+    }
+  }
+}

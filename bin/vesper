@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="$HOME/.lmstudio/bin:$PATH"
+COLAB_URL="https://colab.research.google.com/github/9Mirrors-Lab/vesper/blob/main/Vesper.ipynb"
+MODEL_ID="qwen4-35b-a3b-uncensored-heretic-v3"
+PORT="${VESPER_PORT:-1234}"
+
+require_lms() {
+  if ! command -v lms >/dev/null 2>&1; then
+    echo "lms CLI not found. Install headless LM Studio (llmster) with:" >&2
+    echo "  curl -fsSL https://lmstudio.ai/install.sh | bash" >&2
+    exit 1
+  fi
+}
+
+cmd="${1:-status}"
+
+case "$cmd" in
+  status)
+    require_lms
+    echo "=== Local Daemon ==="
+    lms daemon status || true
+    echo ""
+    echo "=== LM Link Peers ==="
+    lms link status || true
+    echo ""
+    echo "=== Loaded Models (lms ps) ==="
+    lms ps || true
+    echo ""
+    echo "=== Local API (http://localhost:${PORT}/v1/models) ==="
+    curl -fsS --max-time 3 "http://localhost:${PORT}/v1/models" 2>/dev/null || echo "Server not listening on port ${PORT} (run: vesper up)"
+    echo ""
+    ;;
+
+  up)
+    require_lms
+    lms daemon up
+    lms link enable
+    lms server start --port "$PORT"
+    echo ""
+    lms link status
+    ;;
+
+  open)
+    echo "Opening Vesper Colab L4 notebook:"
+    echo "  $COLAB_URL"
+    open "$COLAB_URL"
+    ;;
+
+  test)
+    echo "Sending test completion to ${MODEL_ID} via http://localhost:${PORT}/v1/chat/completions ..."
+    curl -fsS "http://localhost:${PORT}/v1/chat/completions" \
+      -H "Content-Type: application/json" \
+      -d "{
+        \"model\": \"${MODEL_ID}\",
+        \"messages\": [{\"role\": \"user\", \"content\": \"Reply in one short sentence confirming Vesper Colab L4 is online.\"}],
+        \"max_tokens\": 64,
+        \"temperature\": 0.2
+      }"
+    echo ""
+    ;;
+
+  down)
+    require_lms
+    if lms link status 2>/dev/null | grep -A2 "colab-l4" | grep -q "Status: connected"; then
+      echo "WARNING: colab-l4 is still connected and billing Colab compute units!"
+      echo "In Colab, click: Runtime -> Disconnect and delete runtime (or run Cell 6)."
+      echo ""
+    fi
+    lms server stop || true
+    lms daemon down || true
+    ;;
+
+  *)
+    cat <<EOF
+Usage: vesper <command>
+
+Commands:
+  status   Show local daemon, LM Link peers, loaded models, and localhost:${PORT} API
+  up       Start local llmster daemon, enable LM Link, and start localhost:${PORT} server
+  open     Open Vesper.ipynb in Google Colab (pre-configured for L4 GPU)
+  test     Run a smoke-test chat completion against ${MODEL_ID}
+  down     Stop local API server/daemon (warns if colab-l4 is still active)
+EOF
+    ;;
+esac

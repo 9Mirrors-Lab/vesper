@@ -1,1 +1,50 @@
-# vesper
+# Vesper — Cliff Notes
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/9Mirrors-Lab/vesper/blob/main/Vesper.ipynb)
+
+Runs **Uncensored Qwen4-35B (`UD-Q3_K_XL`, 16k context)** on a Google Colab **L4 (24 GB)** GPU and bridges it privately to your Mac at `http://localhost:1234/v1` via **LM Link**.
+
+---
+
+## 1. Start It Up
+
+1. Click **[Open in Colab](https://colab.research.google.com/github/9Mirrors-Lab/vesper/blob/main/Vesper.ipynb)** *(pre-selects the **L4 GPU** runtime — or run `./bin/vesper open`)*.
+2. In Colab, click **Runtime → Run all** (`Cmd+F9`).
+3. When **Cell 3** prints a `https://lmstudio.ai/pairing?code=...` link, click it once to pair the new Colab VM (`colab-l4`). Cells 4 & 5 will finish downloading/loading the 35B model and start the 5s live monitor automatically.
+4. On your Mac, verify it's connected *(or run `./bin/vesper up` first if your Mac rebooted)*:
+   ```bash
+   lms link status
+   lms ps
+   ```
+
+---
+
+## 2. Use It Locally (Bionic / Pi / OpenAI Clients)
+
+- **In Bionic:** `qwen4-35b-a3b-uncensored-heretic-v3` (`colab-l4`) shows up automatically via LM Link as soon as Cell 4 finishes loading.
+- **For Pi / `curl` / OpenAI-compatible apps (`localhost:1234`):**
+  - **Base URL:** `http://localhost:1234/v1` *(run `lms server start --port 1234` or `vesper up` if not started)*
+  - **Model ID:** `qwen4-35b-a3b-uncensored-heretic-v3`
+  - **API Key:** `lm-studio` *(any placeholder string)*
+  - **Context:** `16384`
+
+**Quick Mac terminal commands (`vesper` CLI):**
+```bash
+vesper open     # open Vesper.ipynb in Google Colab (L4 GPU pre-selected)
+vesper status   # check Bionic/llmster daemon, colab-l4 link, and localhost:1234
+vesper up       # ensure daemon + LM Link + localhost:1234 API server are running
+vesper test     # run a quick completion test against qwen4-35b
+```
+
+---
+
+## 3. Shut It Down (Stop Billing Immediately!)
+
+> **Warning:** Closing the browser tab does **NOT** stop Colab compute-unit billing—the L4 VM keeps running until Colab's idle timeout expires.
+
+When you're done:
+1. In Colab, click **Runtime → Disconnect and delete runtime** *(or uncomment & run **Cell 6** `runtime.unassign()`)*.
+2. Verify from your Mac terminal that `colab-l4` says **`disconnected`**:
+   ```bash
+   lms link status
+   ```
