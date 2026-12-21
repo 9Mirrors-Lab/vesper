@@ -6,29 +6,26 @@ Runs **Uncensored Qwen4-35B (`UD-Q3_K_XL`, 16k context)** on a Google Colab **L4
 
 ---
 
-  ##- M4-Mac-Mini headless
-    Status: disconnected
-    Identifier: 185aab6d59d144072306ac3c2ed30894
- ## - colab-l4. Bionic GUI
-    Status: disconnected
-    Identifier: f989f756915f1ead57c3fd93ad5d7141
+## Known LM Link Devices (`lms link status`)
+
+| Device / Entry | Runtime | Identifier | Expected State |
+| --- | --- | --- | --- |
+| `This device: M4-Mac-Mini` | **Bionic GUI** (local Mac active daemon) | *(active local host)* | `Online` while Bionic is open |
+| `M4-Mac-Mini` | **Headless `llmster`** (local CLI daemon) | `185aab6d59d144072306ac3c2ed30894` | `disconnected` when Bionic owns LM Link |
+| `colab-l4` | **Google Colab L4 GPU** (remote VM) | `f989f756915f1ead57c3fd93ad5d7141` *(rotates per new VM)* | `connected` when running · `disconnected` when shut down |
+
+---
 
 ## 1. Start It Up
 
-1. Click **[Open in Colab](https://colab.research.google.com/github/9Mirrors-Lab/vesper/blob/main/Vesper.ipynb)** *(pre-selects the **L4 GPU** runtime — or run `./bin/vesper open`)*.
+1. Click **[Open in Colab](https://colab.research.google.com/github/9Mirrors-Lab/vesper/blob/main/Vesper.ipynb)** *(pre-selects the **L4 GPU** runtime — or run `vesper open`)*.
 2. In Colab, click **Runtime → Run all** (`Cmd+F9`).
 3. When **Cell 3** prints a `https://lmstudio.ai/pairing?code=...` link, click it once to pair the new Colab VM (`colab-l4`). Cells 4 & 5 will finish downloading/loading the 35B model and start the 5s live monitor automatically.
-4. On your Mac, verify it's connected *(or run `./bin/vesper up` first if your Mac rebooted)*:
+4. On your Mac, verify it's connected *(or run `vesper up` first if your Mac rebooted)*:
    ```bash
    lms link status
    lms ps
    ```
-     - M4-Mac-Mini
-    Status: disconnected
-    Identifier: 185aab6d59d144072306ac3c2ed30894
-  - colab-l4
-    Status: disconnected
-    Identifier: f989f756915f1ead57c3fd93ad5d7141
 
 ---
 
@@ -51,13 +48,29 @@ vesper test     # run a quick completion test against qwen4-35b
 
 ---
 
-## 3. Shut It Down (Stop Billing Immediately!)
+## 3. Shut It Down & Check Compute Units (Stop Billing Immediately!)
 
 > **Warning:** Closing the browser tab does **NOT** stop Colab compute-unit billing—the L4 VM keeps running until Colab's idle timeout expires.
 
 When you're done:
-1. In Colab, click **Runtime → Disconnect and delete runtime** *(or uncomment & run **Cell 6** `runtime.unassign()`)*.
-2. Verify from your Mac terminal that `colab-l4` says **`disconnected`**:
-   ```bash
-   lms link status
+1. In Colab, click **Runtime → Disconnect and delete runtime** *(or click the top-right RAM/Disk meter → **Disconnect and delete runtime**, or uncomment & run **Cell 6** `runtime.unassign()`)*.
+2. **Check Colab Resources** (top-right meter → **View resources**) to confirm billing stopped:
+   ```text
+   Available: 197.43 compute units (baseline recorded Dec 21, 2026)
+   Usage rate: approximately 0 per hour
+   ```
+3. Verify from your Mac terminal that both off-duty peers show **`disconnected`**:
+   ```text
+   $ lms link status
+   This device: M4-Mac-Mini
+   Status: Online
+
+   Found 2 devices:
+
+     - M4-Mac-Mini
+       Status: disconnected
+       Identifier: 185aab6d59d144072306ac3c2ed30894
+     - colab-l4
+       Status: disconnected
+       Identifier: f989f756915f1ead57c3fd93ad5d7141
    ```
