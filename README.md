@@ -6,6 +6,13 @@ Runs **Uncensored Qwen4-35B (`UD-Q3_K_XL`, 16k context)** on a Google Colab **L4
 
 ---
 
+  ##- M4-Mac-Mini headless
+    Status: disconnected
+    Identifier: 185aab6d59d144072306ac3c2ed30894
+ ## - colab-l4. Bionic GUI
+    Status: disconnected
+    Identifier: f989f756915f1ead57c3fd93ad5d7141
+
 ## 1. Start It Up
 
 1. Click **[Open in Colab](https://colab.research.google.com/github/9Mirrors-Lab/vesper/blob/main/Vesper.ipynb)** *(pre-selects the **L4 GPU** runtime — or run `./bin/vesper open`)*.
