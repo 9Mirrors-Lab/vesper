@@ -1,0 +1,38 @@
+name: Clean Colab Notebook
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**.ipynb"
+      - "scripts/clean_notebook.py"
+      - ".github/workflows/clean-notebook.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrub-notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Strip execution outputs and preserve L4 GPU metadata
+        run: python3 scripts/clean_notebook.py
+
+      - name: Commit cleaned notebook if Colab saved outputs
+        run: |
+          if ! git diff --quiet -- "*.ipynb"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "*.ipynb"
+            git commit -m "chore: strip Colab outputs and preserve L4 GPU metadata [skip ci]"
+            git push origin HEAD:main
+          else
+            echo "Notebook already clean — nothing to commit."
+          fi
