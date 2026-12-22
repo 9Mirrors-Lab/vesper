@@ -6,6 +6,21 @@ Runs **Uncensored Qwen4-35B (`UD-Q3_K_XL`, 16k context)** on a Google Colab **L4
 
 ---
 
+## Compute Power & Machine Specs
+
+Vesper offloads a **30.88 GB, 35-billion-parameter** uncensored Mixture-of-Experts model onto datacenter **Ada Lovelace CUDA** silicon while leaving your local 16 GB `M4-Mac-Mini` completely free (0 GB local VRAM/RAM consumed):
+
+| Spec | Colab L4 Node (`colab-l4`) | Why It Matters |
+| --- | --- | --- |
+| **GPU Architecture** | **NVIDIA L4** (Ada Lovelace `AD104`, CUDA 13.0) | Datacenter inference card built for low-latency Tensor/CUDA workloads |
+| **CUDA & Tensor Cores** | **7,424 CUDA Cores** · **240 4th-Gen Tensor Cores** | Full `--gpu max` layer offload with hardware matrix acceleration |
+| **Peak Compute** | **121 TFLOPS** FP16/BF16 *(242 TFLOPS sparse)* · **242.5 TFLOPS** FP8 *(485 sparse)* | Heavy prompt-ingestion (prefill) throughput across `16,384` context |
+| **VRAM & Bandwidth** | **24 GB GDDR6 ECC** (`22.5 GiB` usable) @ **300 GB/s** | Holds the **18.03 GiB** primary MoE shard + 16k KV cache (`18.1 GiB` used, **~4 GiB free headroom**) |
+| **System RAM & Disk** | **52 GiB Host RAM** · **236 GiB Disk** · **~330 MiB/s (`2.7 Gbps`)** pipe | Pulls all `28.76 GiB` in ~90s and memory-maps the **10.73 GiB** n-gram shard effortlessly |
+| **35B Brains @ 3B CUDA Speed** | **`Qwen4-35B-A3B` (`UD-Q3_K_XL` Heretic v3)** | **35B total parameters**, but only **3B active (`A3B`) per token**—35B-class reasoning at small-model CUDA token speed |
+
+---
+
 ## Known LM Link Devices (`lms link status`)
 
 | Device / Entry | Runtime | Identifier | Expected State |
